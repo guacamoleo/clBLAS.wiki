@@ -212,7 +212,7 @@ Hierarchy of output:
 ### "Building" AutoGemm with CMake for clBLAS
 
 CMake handles the dependencies for running AutoGemm within the context of clBLAS.
-Within CMake, the user specifies which kernels, if any, are to be pre-compiled. The user chooses from a list of precisions and transpose pairs. All kernels (all tiles, beta, orders) fitting that descriptions will be precompiled.
+Within CMake, the user specifies which kernels, if any, are to be pre-compiled. The user chooses from a list of precisions and transpose pairs. All kernels (all tiles, beta, orders) fitting that descriptions will be precompiled. The use may also choose which OpenCL compiler version to use: 2.0 (recommended) if available, or 1.2.
 
 CMake is configured as follows:
 
@@ -225,11 +225,23 @@ CMake is configured as follows:
 
 ## IV - Customizing to your Needs
 
-AutoGemm within clBLAS comes pre-loaded with a list of kernels to use and kernel selection data, usually based on AMD's latest generation flag-ship GPU. A library developer may re-run the profiler on different 
-
-
-### Tune Kernel Selection to new GPU
+AutoGemm within clBLAS comes pre-loaded with a list of kernels to use and kernel selection data, usually based on AMD's latest generation flag-ship GPU, which would suffice most applications. Advanced users or developers seeking a higher level of performance for unique applications (e.g., "skinny" matrices) may which to re-parameterize AutoGemm and re-tune it to they needs.
 
 
 ### Customize Kernel Assortment for an Application
+
+Because data re-use is higher, square macrotile sizes outperform their rectangular counterparts; therefore, AutoGemm usually find highest performance by using square macrotiles. AutoGemm will, however, support most work-group dimensions and microtile dimensions, which in turn can produce a wide variety of macrotile dimensions (though these have not been fully tested/debugged).
+
+To add your own custom tile:
+
+1. Add your new tile's dimensions anywhere within the kernelSelectionData.
+2. Re-run AutoGemm; it will write kernels using your new tile size and, importantly, it will add those tile sizes to AutoGemmKernelEnumeration.h.
+3. Compile and run the AutoGemm_Tools_Profile project. This will benchmark all matrix sizes using all tile sizes including the new one.
+4. The output from profiling will be new kernel selection data which says for which matrices your new kernel is the fastest and should be used.
+
+Caveat: If your new kernel is designed to be fast for a matrices of particular dimensions (e.g., skinny tile for skinny matrices) you would first need to modify ProfileAutoGemm.cpp to have the profiler test your custom matrix dimension.
+
+### Tune Kernel Selection to new GPU
+
+Follow steps 3-4 from "Customize Kernel Assortment for an Application" to benchmark matrices for a new GPU; it outputs new data which would need to be copied into kernelSelectionData of AutoGemm.
 
