@@ -76,9 +76,10 @@ When MxN is not an exact multiple of a high-performing tile, then two main optio
 
 ### 6. Highest Percentage of GPU Instructions are MADDs
 
-The last step in reaching peak performance is 
-reduce branch instructions
-reduce load instructions
+The last step in reaching peak performance is to minimize the number of branch instructions (if or loops)
+and memory instructions. AutoGemm therefore pull as many branches as possible outside of the kernel. For example, rather than having an if/else for matrix A getting transposed or not, we write one kernel for the transpose A case and another kernel for the non-transpose A case.
+
+The only remaining
 
 
 ### 7. Special Considerations for "Small" Matrices
