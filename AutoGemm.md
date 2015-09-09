@@ -215,6 +215,7 @@ CMake handles the dependencies for running AutoGemm within the context of clBLAS
 Within CMake, the user specifies which kernels, if any, are to be pre-compiled. The user chooses from a list of precisions and transpose pairs. All kernels (all tiles, beta, orders) fitting that descriptions will be precompiled.
 
 CMake is configured as follows:
+
 1. Run AutoGemm.py to generate headers.
 2. (if pre-compiling) Run KernelsToPreCompile.py to generate AutoGemmKernelsToPreCompile.h which gets compiled into AutoGemm\_PreCompile\_Bin.
 3. (if pre-compiling) Compile AutoGemm\_PreCompile\_Bin.
