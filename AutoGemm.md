@@ -16,7 +16,7 @@ In order for Gemm to achieve peak floating-point performance on GPUs, an impleme
 3. local memory bandwidth isn't a bottleneck
 4. local memory latency isn't a bottleneck
 5. kernel launch overhead is low
-6. highest percentage of GPU cycles are spent on MAD operations
+6. highest percentage of GPU cycles are spent on MADD operations
 7. special considerations for "small" matrices
 8. special considerations for "skinny" matrices
 
@@ -50,11 +50,11 @@ GPUs hide the high latency of accessing global memory by having a high occupancy
 
 ### 3. Local Memory Bandwidth as Bottleneck
 
-A work-item responsible for a PxQ microtile loads P+Q elements from local memory then performs P\*Q MADs; that's a ratio of 2PQ/(P+X) flops / element loaded. The W9100  has a LDS bandwidth of 5240 GB/s and a floating-point throughput of 2620 flop/s; which is a ratio of 4 flops/element. This would require a micro tile size of PxQ where PQ/P+Q)>2; the smallest micro tiles would be:
+A work-item responsible for a PxQ microtile loads P+Q elements from local memory then performs P\*Q MADDs; that's a ratio of 2PQ/(P+X) flops / element loaded. The W9100  has a LDS bandwidth of 5240 GB/s and a floating-point throughput of 2620 flop/s; which is a ratio of 4 flops/element. This would require a micro tile size of PxQ where PQ/P+Q)>2; the smallest micro tiles would be:
 - 4x4
 - 3x6
 
-However, this assumes that each work-item is requesting a different element from LDS. We organize our LDS loads such that for a RxS work-group, all S threads in a row load the same A value, and all R threads in a column load the same B value from LDS. This means that for each iteration over K, we do G\*H MADs but we only load:
+However, this assumes that each work-item is requesting a different element from LDS. We organize our LDS loads such that for a RxS work-group, all S threads in a row load the same A value, and all R threads in a column load the same B value from LDS. This means that for each iteration over K, we do G\*H MADDs but we only load:
 - R\*S\*(P/S + Q/R) elements
 - P\*R + Q\*S elements
 - G + H elements
